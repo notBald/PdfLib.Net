@@ -1,22 +1,21 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Diagnostics;
-using System.Text;
-using PdfLib.Write.Internal;
-using PdfLib.Pdf.Transparency;
+﻿using PdfLib.Pdf;
 using PdfLib.Pdf.Annotation;
-using PdfLib.Pdf.ColorSpace.Pattern;
 using PdfLib.Pdf.ColorSpace;
-using PdfLib.Pdf.Function;
-using PdfLib.Pdf.Font;
+using PdfLib.Pdf.ColorSpace.Pattern;
+using PdfLib.Pdf.Encryption;
 using PdfLib.Pdf.Filter;
-using PdfLib.Pdf.Primitives;
+using PdfLib.Pdf.Font;
+using PdfLib.Pdf.Form;
+using PdfLib.Pdf.Function;
 using PdfLib.Pdf.Internal;
 using PdfLib.Pdf.Internal.Minor;
-using PdfLib.Pdf.Encryption;
 using PdfLib.Pdf.Optional;
-using PdfLib.Pdf;
-using PdfLib.Pdf.Form;
+using PdfLib.Pdf.Primitives;
+using PdfLib.Pdf.Transparency;
+using PdfLib.Write.Internal;
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
 
 namespace PdfLib.Read.Parser
 {
@@ -80,10 +79,11 @@ namespace PdfLib.Read.Parser
         /// <summary>
         /// Gets the length of the PDF document.
         /// </summary>
-        public int Length
-        {
-            get { return _lex.Length; }
-        }
+#if LONGPDF
+        public long Length { get { return _lex.Length; } }
+#else
+        public int Length { get { return _lex.Length; }  }
+#endif
 
         /// <summary>
         /// Owner of the parser
@@ -242,7 +242,7 @@ namespace PdfLib.Read.Parser
         /// <summary>
         /// Gets a raw string.
         /// </summary>
-        string IIParser.GetDebugString(int start, int length)
+        string IIParser.GetDebugString(int start, long length)
         {
             return _lex.GetDebugString(start, length);
         }

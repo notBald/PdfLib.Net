@@ -63,7 +63,7 @@ namespace PdfLib.Read
         /// <summary>
         /// Gets a raw string.
         /// </summary>
-        string GetDebugString(int start, int length);
+        string GetDebugString(int start, long length);
 
         /// <summary>
         /// Reads a dictionary catalog from the stream
@@ -103,7 +103,11 @@ namespace PdfLib.Read
         /// <summary>
         /// Gets the length of the PDF document.
         /// </summary>
+#if LONGPDF
+        long Length { get; }
+#else
         int Length { get; }
+#endif
 
         /// <summary>
         /// Owner of the parser

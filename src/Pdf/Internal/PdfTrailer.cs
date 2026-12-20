@@ -270,7 +270,7 @@ namespace PdfLib.Pdf.Internal
 
             //Finds xref table. This isn't entierly trivial, as a good few files prides
             //themselves at making this difficult
-            int xrefpos = FindOffset(lexer);
+            long xrefpos = FindOffset(lexer);
             if (xrefpos == -1)
             {
                 //Rebuilding the xref table should be done by the caller.
@@ -451,14 +451,16 @@ namespace PdfLib.Pdf.Internal
                     for (int id = start_id, end = start_id + obj_count;
                          id < end; id++)
                     {
-                        if (l.SetNextToken() != PdfType.Integer)
+                        var token_type = l.SetNextToken();
+
+                        if (token_type != PdfType.Integer && token_type != PdfType.Long)
                             throw new PdfLogException(ErrSource.Xref, PdfType.Integer, ErrCode.UnexpectedToken);
 
                         //Recognizes sub sections by the length of the first token.
                         if (l.TokenLength != 10)
                             goto sub_section;
 
-                        int obj_pos = l.GetInteger();
+                        long obj_pos = long.Parse(l.Token);
                         if (l.SetNextToken() != PdfType.Integer)
                             throw new PdfLogException(ErrSource.Xref, PdfType.Integer, ErrCode.UnexpectedToken);
                         ushort obj_gen = (ushort)l.GetInteger();
@@ -503,7 +505,7 @@ namespace PdfLib.Pdf.Internal
         /// Finds a relative offset from the end of the stream to
         /// the XRef table
         /// </summary>
-        private static int FindOffset(Lexer lex)
+        private static long FindOffset(Lexer lex)
         {
             //Startxref is usualy at the very end of the PDF file. So
             //reads in the last 50 bytes and looks there
@@ -531,8 +533,13 @@ namespace PdfLib.Pdf.Internal
                     //If we found the string, expect the
                     //next token to be the position
                     lex.Position = l - str.Length + i + 9;
-                    if (lex.SetNextToken() == PdfType.Integer)
+                    var type = lex.SetNextToken();
+
+                    if (type == PdfType.Integer)
                         return lex.GetInteger();
+
+                    if (type == PdfType.Long)
+                        return long.Parse(lex.Token);
                 }
             }
 
@@ -540,7 +547,7 @@ namespace PdfLib.Pdf.Internal
             for (int attemp = 0; attemp < 10; attemp++)
             {
                 const int SEARCH_WINDOW = 200, SEARCH_WINDOW2 = 150;
-                int search_start_pos = l - SEARCH_WINDOW - SEARCH_WINDOW2 * attemp;
+                long search_start_pos = l - SEARCH_WINDOW - SEARCH_WINDOW2 * attemp;
                 int search_end_pos = SEARCH_WINDOW - 1;
                 buff = new byte[SEARCH_WINDOW];
 

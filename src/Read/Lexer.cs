@@ -232,7 +232,11 @@ namespace PdfLib.Read
         /// <summary>
         /// Gets the length of the PDF document.
         /// </summary>
+#if LONGPDF
+        public long Length { get { return _pdf.Length; } }
+#else
         public int Length { get { return (int)_pdf.Length; } }
+#endif
 
         /// <summary>
         /// If the current token is "End of file".
@@ -1249,10 +1253,10 @@ namespace PdfLib.Read
         /// <remarks>
         /// Note: Intended for use for debug aid
         /// </remarks>
-        internal string GetDebugString(int start, int length)
+        internal string GetDebugString(int start, long length)
         {
             if (length == 0) return string.Empty;
-            int dlength = Math.Min(length, 13);
+            long dlength = Math.Min(length, 13);
             bool elipsis = dlength < length;
 
             //Fetches the data.
