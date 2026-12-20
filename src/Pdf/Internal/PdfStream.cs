@@ -559,7 +559,20 @@ namespace PdfLib.Pdf.Internal
 
                 case PdfType.FunctionArray:
                     if (msg == IntMsg.Special)
-                        return new PdfFunctionArray(PdfFunction.Create(stream), true);
+                    {                        
+                        if (stream.HasReference && ((IKRef)stream).Reference.Tracker != null)
+                        {
+                            //This is a "Writable document." It might be saved as it is, so it is best we keep
+                            //the structure in order.
+                            var wr = ((IKRef)stream).Reference.Tracker.CreateWRef(PdfFunction.Create(stream));
+                            return new PdfFunctionArray(wr, true);
+
+                            //Note that ((IKRef)stream).Reference will be retargeted to the object we just returned by the caller. 
+                        }
+
+                        //Stream objects must always be saved as a reference. So we simply create a temp reference. The save function will figure out the rest.                        
+                        return new PdfFunctionArray(new TempReference(PdfFunction.Create(stream)), true);
+                    }
                     goto default;
 
                 case PdfType.Shading:
